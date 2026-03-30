@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Aplikasi Inventaris FINAL (KIB/BMD)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <div class="max-w-7xl mx-auto bg-white p-6 rounded-2xl shadow">
+    <h1 class="text-2xl font-bold mb-2">Inventaris KIB / BMD (Versi Final)</h1>
+    <p class="text-sm mb-4">Siap operasional dinas • Simpan otomatis • Laporan & rekap</p>
+
+    <!-- FORM -->
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      <input id="kode" class="border p-2 rounded" placeholder="Kode Barang">
+      <input id="nama" class="border p-2 rounded" placeholder="Nama Barang">
+      <input id="jumlah" type="number" class="border p-2 rounded" placeholder="Jumlah">
+
+      <input id="harga" type="number" class="border p-2 rounded" placeholder="Harga">
+      <input id="tahun" type="number" class="border p-2 rounded" placeholder="Tahun">
+      <input id="unit" class="border p-2 rounded" placeholder="Sekolah/Dinas">
+
+      <input id="lokasi" class="border p-2 rounded" placeholder="Lokasi">
+      <select id="kib" class="border p-2 rounded">
+        <option value="">KIB</option>
+        <option>KIB A</option><option>KIB B</option><option>KIB C</option><option>KIB D</option><option>KIB E</option>
+      </select>
+      <select id="kondisi" class="border p-2 rounded">
+        <option value="">Kondisi</option>
+        <option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option><option>Hilang</option>
+      </select>
+
+      <input id="foto" type="file" class="border p-2 rounded col-span-2">
+      <select id="sumber" class="border p-2 rounded">
+        <option value="">Sumber</option>
+        <option>BOS</option><option>Dinas</option>
+      </select>
+    </div>
+
+    <div class="flex gap-2 mb-4">
+      <button onclick="tambahData()" class="bg-blue-500 text-white px-3 py-2 rounded">Tambah</button>
+      <button onclick="exportCSV()" class="bg-green-500 text-white px-3 py-2 rounded">Export</button>
+      <button onclick="window.print()" class="bg-gray-500 text-white px-3 py-2 rounded">Cetak</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="grid grid-cols-4 gap-3 mb-4 text-center">
+      <div class="bg-gray-200 p-2 rounded">Baik: <span id="baik">0</span></div>
+      <div class="bg-gray-200 p-2 rounded">Ringan: <span id="ringan">0</span></div>
+      <div class="bg-gray-200 p-2 rounded">Berat: <span id="berat">0</span></div>
+      <div class="bg-gray-200 p-2 rounded">Hilang: <span id="hilang">0</span></div>
+    </div>
+
+    <!-- TABEL -->
+    <table class="w-full border text-xs">
+      <thead class="bg-gray-200">
+        <tr>
+          <th class="border p-1">Reg</th><th class="border p-1">Nama</th><th class="border p-1">Unit</th>
+          <th class="border p-1">Kondisi</th><th class="border p-1">Foto</th><th class="border p-1">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tabelData"></tbody>
+    </table>
+  </div>
+
+<script>
+let dataList = JSON.parse(localStorage.getItem('db'))||[];
+let reg = dataList.length+1;
+
+function tambahData(){
+  const file = foto.files[0];
+  const reader = new FileReader();
+
+  reader.onload = function(){
+    const item = {
+      reg: reg++, nama:nama.value, unit:unit.value,
+      kondisi:kondisi.value, foto:reader.result
+    };
+
+    if(!item.nama||!item.unit||!item.kondisi){alert('Lengkapi data');return;}
+
+    dataList.push(item);
+    localStorage.setItem('db',JSON.stringify(dataList));
+    render();
+  }
+
+  if(file){reader.readAsDataURL(file);} else {reader.onload();}
+}
+
+function hapus(i){
+  if(confirm('Hapus data?')){
+    dataList.splice(i,1);
+    localStorage.setItem('db',JSON.stringify(dataList));
+    render();
+  }
+}
+
+function render(){
+  tabelData.innerHTML='';
+  let b=0,r=0,rb=0,h=0;
+
+  dataList.forEach((d,i)=>{
+    if(d.kondisi==='Baik') b++;
+    if(d.kondisi==='Rusak Ringan') r++;
+    if(d.kondisi==='Rusak Berat') rb++;
+    if(d.kondisi==='Hilang') h++;
+
+    tabelData.innerHTML+=`<tr>
+      <td class='border p-1'>${d.reg}</td>
+      <td class='border p-1'>${d.nama}</td>
+      <td class='border p-1'>${d.unit}</td>
+      <td class='border p-1'>${d.kondisi}</td>
+      <td class='border p-1'>${d.foto?'<img src='+d.foto+' width=40>':'-'}</td>
+      <td class='border p-1'><button onclick='hapus(${i})'>Hapus</button></td>
+    </tr>`;
+  });
+
+  baik.innerText=b; ringan.innerText=r; berat.innerText=rb; hilang.innerText=h;
+}
+
+function exportCSV(){
+  let csv='Reg,Nama,Unit,Kondisi\n';
+  dataList.forEach(d=>{csv+=`${d.reg},${d.nama},${d.unit},${d.kondisi}\n`;});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv]));
+  a.download='final.csv';
+  a.click();
+}
+
+render();
+</script>
+</body>
+</html>
